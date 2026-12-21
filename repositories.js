@@ -1,3 +1,33 @@
+// Use images committed to the skill itself, never badges or links to third-party sites.
+function skillCover(owner, repo, branch, tree) {
+  let best;
+  let bestRank = Infinity;
+  for (const file of tree) {
+    if (file.type !== "blob" || file.mode === "120000" || file.size === 0 || file.size > 5 * 1024 * 1024) continue;
+    const path = file.path.toLowerCase();
+    if (!/\.(png|jpe?g|webp|avif|gif)$/.test(path)) continue;
+    if (/(^|\/)(\.|node_modules\/|vendor\/|tests?\/)/.test(path)) continue;
+    if (/(^|[\/_.-])(badges?|icons?|favicon|logos?|avatar|emoji)([\/_.@-]|$)/.test(path)) continue;
+
+    const parts = path.split("/");
+    const stem = parts.pop().replace(/\.[^.]+$/, "");
+    let rank;
+    if (/^((portfolio[-_])?cover|封面)$/.test(stem)) rank = parts.length ? 1 : 0;
+    else if (/^(preview|poster|hero|demo|screenshot|预览|海报|截图)([-_ .]|\d|$)/.test(stem)) rank = 2;
+    else if (stem === repo.toLowerCase() || stem === parts.at(-1)) rank = 3;
+    else if (/(^|\/)(examples?|demos?|screenshots?|previews?)\//.test(path)) rank = 4;
+    else rank = 5;
+    if (rank < bestRank) {
+      best = file;
+      bestRank = rank;
+      if (rank === 0) break;
+    }
+  }
+  if (!best) return;
+  const path = [owner, repo, "refs", "heads", ...branch.split("/"), ...best.path.split("/")];
+  return "https://raw.githubusercontent.com/" + path.map(encodeURIComponent).join("/") + "?v=" + best.sha;
+}
+
 // Fetch only public metadata. No GitHub credentials are sent from the visitor's browser.
 async function loadRepositories(owner, categories) {
   const login = owner.toLowerCase();
@@ -5,7 +35,7 @@ async function loadRepositories(owner, categories) {
   const key = "portfolio-repositories-v1:" + login;
   const curated = new Map();
   for (const group of categories) {
-    for (const item of group.items) curated.set(item.repo.toLowerCase(), group.id);
+    for (const item of group.items) curated.set(item.repo.toLowerCase(), { category: group.id, image: item.image });
   }
   let previous = null;
   try {
@@ -34,24 +64,30 @@ async function loadRepositories(owner, categories) {
         const topics = repo.topics || [];
         if (seen.has(name) || topics.includes("portfolio-hide")) continue;
         seen.add(name);
-        const item = { repo: repo.name, summary: repo.description || "", category: "projects" };
+        const custom = curated.get(name);
+        const summary = repo.description || "";
+        let category;
+        if (topics.includes("portfolio-project")) category = "projects";
+        else if (topics.includes("portfolio-skill")) category = "skills-tools";
+        else if (topics.includes("portfolio-article")) category = "articles";
+        else if (custom) category = custom.category;
+        else if ([name, ...topics, summary].some(value => /\bskills?\b/i.test(value.replaceAll("_", "-")))) {
+          category = "skills-tools";
+        }
+        const item = { repo: repo.name, summary, category: category || "projects" };
         items.push(item);
 
-        if (topics.includes("portfolio-project")) continue;
-        if (topics.includes("portfolio-skill")) item.category = "skills-tools";
-        else if (topics.includes("portfolio-article")) item.category = "articles";
-        else if (curated.has(name)) item.category = curated.get(name);
-        else if ([name, ...topics, item.summary].some(value => /\bskills?\b/i.test(value.replaceAll("_", "-")))) {
-          item.category = "skills-tools";
-        } else if (repo.pushed_at && repo.default_branch) {
-          const revision = [repo.id, repo.default_branch, repo.pushed_at].join(":");
-          const known = previous?.find(entry => entry.revision === revision);
-          if (known) {
-            item.category = known.category;
-            item.revision = revision;
-          } else {
-            pending.push({ item, revision, branch: repo.default_branch });
-          }
+        // A known skill still needs its tree for the cover. Unknown repos use the same request for both.
+        if (category && (category !== "skills-tools" || custom?.image)) continue;
+        if (!repo.pushed_at || !repo.default_branch) continue;
+        const revision = [repo.id, name, repo.default_branch, repo.pushed_at, category || "auto"].join(":");
+        const known = previous?.find(entry => entry.revision === revision);
+        if (known) {
+          item.category = known.category;
+          item.cover = known.cover;
+          item.revision = revision;
+        } else {
+          pending.push({ item, revision, branch: repo.default_branch });
         }
       }
       if (repos.length < 100) break;
@@ -69,8 +105,9 @@ async function loadRepositories(owner, categories) {
           if (response.status === 403 || response.status === 429) { pending.length = 0; return; }
           if (!response.ok) continue;
           const { tree, truncated } = await response.json();
-          if (tree.some(file => file.type === "blob" && /(^|\/)skill\.md$/i.test(file.path))) {
+          if (item.category === "skills-tools" || tree.some(file => file.type === "blob" && /(^|\/)skill\.md$/i.test(file.path))) {
             item.category = "skills-tools";
+            item.cover = skillCover(owner, item.repo, branch, tree);
           }
           if (!truncated) item.revision = revision;
         } catch { /* Leave this project eligible for a retry on the next visit. */ }

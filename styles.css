@@ -604,6 +604,12 @@ html:has(#invitation:not([hidden])) { overflow: hidden; }
   object-position: center;
   transition: transform .45s cubic-bezier(.17,.65,.34,1);
 }
+img[data-fallback] {
+  align-self: center;
+  width: 86%;
+  flex: 0 1 auto;
+  border-radius: 2.5cqw;
+}
 .entry-copy { display: grid; gap: 1.7cqw; }
 .entry-copy strong { font-size: 7.6cqw; line-height: 1.24; letter-spacing: .005em; }
 .summary { font-size: clamp(13px, 4.2cqw, 18px); text-wrap: balance; line-height: 1.53; color: var(--muted); }

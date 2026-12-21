@@ -132,6 +132,14 @@ function renderGallery() {
   gallery.layout();
 }
 
+// Capture failures on the original cards and the copies that fly out of the envelope.
+document.addEventListener("error", event => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.dataset.fallback) return;
+  image.src = image.dataset.fallback;
+  delete image.dataset.fallback;
+}, true);
+
 // Keep the category as the only link on the homepage. The full card opens the repository.
 function makeCard(item, category, miniature = false) {
   const card = document.createElement(miniature ? "span" : "a");
@@ -140,7 +148,12 @@ function makeCard(item, category, miniature = false) {
   card.querySelector(".repo").textContent = item.repo;
   card.querySelector("strong").textContent = local(item.name);
   card.querySelector(".summary").textContent = local(item.summary);
-  card.querySelector("img").src = item.image || category.cover;
+  const image = card.querySelector("img");
+  if (item.cover) {
+    image.referrerPolicy = "no-referrer";
+    image.dataset.fallback = category.cover;
+  }
+  image.src = item.image || item.cover || category.cover;
   if (miniature) return card;
 
   card.href = github + "/" + encodeURIComponent(item.repo);
@@ -190,9 +203,10 @@ async function syncPortfolio() {
   const current = focused?.querySelector(".repo").textContent;
   let changed = false;
   for (const group of categories) {
-    const items = repos.filter(item => item.category === group.id).map(({ repo, summary }) => {
+    const items = repos.filter(item => item.category === group.id).map(({ repo, summary, cover }) => {
       const name = repo.replace(/[-_]+/g, " ").trim().replace(/\b[a-z]/g, c => c.toUpperCase());
-      return custom.get(repo.toLowerCase()) || { repo, name: name || repo, summary };
+      const item = custom.get(repo.toLowerCase()) || { repo, name: name || repo, summary };
+      return cover && !item.image ? { ...item, cover } : item;
     });
     if (items.length === group.items.length && items.every((item, i) => item === group.items[i])) continue;
     group.items = items;
