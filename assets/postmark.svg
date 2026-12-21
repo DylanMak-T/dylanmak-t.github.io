@@ -9,8 +9,8 @@
       <circle cx="58" cy="58" r="51"/>
       <circle cx="58" cy="58" r="31"/>
       <g font-family="Helvetica,Arial,sans-serif" font-weight="500" font-size="12.5" text-anchor="middle" fill="#33544a" stroke="none">
-        <text letter-spacing="4.5"><textPath xlink:href="#upper" startOffset="50%">DYLAN</textPath></text>
-        <text letter-spacing="2.15"><textPath xlink:href="#lower" startOffset="50%">PORTFOLIO</textPath></text>
+        <text letter-spacing="2.2"><textPath xlink:href="#upper" startOffset="50%">PERSONAL</textPath></text>
+        <text letter-spacing="3.2"><textPath xlink:href="#lower" startOffset="50%">WEBSITE</textPath></text>
       </g>
       <path d="M37 51 58 40 79 51 58 62ZM37 58 58 69 79 58M37 65 58 76 79 65" stroke-width="2" stroke-linejoin="round"/>
       <g fill="#33544a" stroke="none">

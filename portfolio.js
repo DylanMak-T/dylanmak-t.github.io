@@ -20,12 +20,24 @@ const github = "https://github.com/" + profile.github;
 const pending = () => t("待更新", "Coming soon");
 
 function renderEnvelope() {
-  $(".sender b").textContent = profile.name.zh;
-  $(".sender i").textContent = profile.name.en;
-  $(".sender-role").textContent = profile.role.en;
-  $(".letter-name").textContent = local(profile.name);
   $(".open-prompt span").textContent = t("点击拆信", "Open letter");
-  unseal.ariaLabel = t("点击拆信，浏览" + local(profile.name) + "的作品集", "Open letter from " + local(profile.name) + " to view the portfolio");
+  unseal.ariaLabel = t("点击拆信，进入个人网站", "Open letter to enter the personal website");
+}
+
+// Match the last frame of each paper card to its cover on the gallery arc.
+function alignCovers() {
+  const origin = unseal.getBoundingClientRect();
+  const stack = $(".mini-covers");
+  const side = stack.offsetWidth;
+  if (!side) return;
+  Array.from(stack.children).forEach((card, index) => {
+    const frame = $("#frames").children[index];
+    const rect = frame.getBoundingClientRect();
+    const dx = rect.left + rect.width / 2 - (origin.left + origin.width / 2);
+    const dy = rect.top + rect.width / 2 - (origin.top + origin.height / 2);
+    const tilt = frame.querySelector(".cover").style.transform;
+    card.style.setProperty("--destination", `translate(${dx}px, ${dy}px) ${tilt} scale(${rect.width / side})`);
+  });
 }
 
 async function openLetter() {
@@ -35,7 +47,10 @@ async function openLetter() {
   home.classList.add("received");
   home.hidden = false;
   gallery.layout();
+  alignCovers();
+  window.addEventListener("resize", alignCovers);
   await Promise.allSettled(home.getAnimations().map(animation => animation.finished));
+  window.removeEventListener("resize", alignCovers);
   invitation.hidden = true;
   home.inert = false;
   home.classList.remove("received");
