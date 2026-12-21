@@ -589,6 +589,14 @@ html:has(#invitation:not([hidden])) { overflow: hidden; }
 .entry-copy { display: grid; gap: 1.7cqw; }
 .entry-copy strong { font-size: 7.6cqw; line-height: 1.24; letter-spacing: .005em; }
 .summary { font-size: clamp(13px, 4.2cqw, 18px); text-wrap: balance; line-height: 1.53; color: var(--muted); }
+.entry-copy strong, .summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.summary { -webkit-line-clamp: 3; }
+.summary:empty { display: none; }
 .destination {
   border-top: 1px solid var(--rule);
   color: var(--accent);

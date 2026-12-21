@@ -1,4 +1,4 @@
-// 在这里替换个人资料与案例。双语字段用 both("中文", "English")，相同的内容只写一个字符串。
+// 个人资料与定制卡片。双语字段用 both("中文", "English")，相同的内容只写一个字符串。
 const both = (zh, en) => ({ zh, en });
 
 const profile = {
@@ -14,8 +14,8 @@ const profile = {
   resume: { zh: "", en: "" } // 例如 zh: "assets/resume.pdf"
 };
 
-// 每条内容对应一个公开仓库，repo 填写仓库名，image 可选。
-// 在相应的 items 中增加第二项时，分类页会自动开启纵深轮播。
+// 公开仓库自动同步。需要专属文案或封面时才填写 items，也供离线时使用。
+// repo 填写仓库名，image 可选。仓库的 portfolio-* 主题优先决定分类。
 const categories = [
   {
     id: "projects",

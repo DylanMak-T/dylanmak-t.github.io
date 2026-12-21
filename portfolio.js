@@ -10,6 +10,7 @@ const depth = createDepthCarousel($("#deck"));
 let language = "zh";
 let selected = null;
 let returnTo = null;
+let syncing = true;
 
 try {
   if (localStorage.getItem("portfolio-language") === "en") language = "en";
@@ -154,10 +155,36 @@ function renderCollection(start = 0) {
     art.src = selected.cover;
     art.alt = "";
     const message = document.createElement("p");
-    message.textContent = pending();
+    message.textContent = syncing ? t("正在读取 GitHub…", "Loading from GitHub…") : pending();
     placeholder.append(art, message);
     $("#cards").append(placeholder);
   }
+}
+
+async function syncPortfolio() {
+  const repos = await loadRepositories(profile.github, categories);
+  syncing = false;
+  const emptyMessage = $("#cards .empty p");
+  if (emptyMessage) emptyMessage.textContent = pending();
+  if (!repos) return;
+  const custom = new Map(categories.flatMap(group => group.items.map(item => [item.repo.toLowerCase(), item])));
+  const focused = document.activeElement?.closest(".entry");
+  const current = focused?.querySelector(".repo").textContent;
+  let changed = false;
+  for (const group of categories) {
+    const items = repos.filter(item => item.category === group.id).map(({ repo, summary }) => {
+      const name = repo.replace(/[-_]+/g, " ").trim().replace(/\b[a-z]/g, c => c.toUpperCase());
+      return custom.get(repo.toLowerCase()) || { repo, name: name || repo, summary };
+    });
+    if (items.length === group.items.length && items.every((item, i) => item === group.items[i])) continue;
+    group.items = items;
+    changed = true;
+    if (selected === group) {
+      renderCollection(Math.max(0, items.findIndex(item => item.repo === current)));
+      if (focused) ($("#cards .entry:not([inert])") || $("#deck")).focus({ preventScroll: true });
+    }
+  }
+  if (changed) renderGallery();
 }
 
 function setTitle() {
@@ -258,6 +285,7 @@ const autoOpen = location.hash === "#open";
 if (!location.hash || autoOpen) invitation.hidden = false;
 renderLanguage();
 route();
+syncPortfolio();
 if (autoOpen) {
   history.replaceState(null, "", location.href.split("#")[0]);
   window.addEventListener("load", openLetter, { once: true });
