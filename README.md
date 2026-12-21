@@ -2,7 +2,9 @@
 
 [打开中英文作品集](https://dylanmak-t.github.io/) · [GitHub 主页](https://github.com/DylanMak-T)
 
-这是一个用 HTML、CSS 和 JavaScript 写的静态个人网站。首页按项目、Skills & Tools 和文章分类，点进分类后可以浏览公开仓库。
+这是一个用 HTML、CSS 和 JavaScript 写的静态个人网站。点开信封后，可以在轮盘里浏览项目、Skills & Tools 和文章。
+
+GitHub 个人主页的信封链接使用 [#open](https://dylanmak-t.github.io/#open)，进入网站即播放拆信动画。分享 [项目](https://dylanmak-t.github.io/#projects)、[Skills & Tools](https://dylanmak-t.github.io/#skills-tools) 或 [文章](https://dylanmak-t.github.io/#articles) 的链接时，访客会直接进入该分类。
 
 ## 更新作品
 

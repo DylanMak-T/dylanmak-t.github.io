@@ -28,7 +28,53 @@
     </symbol>
   </svg>
 
-  <main id="home">
+  <section id="invitation" hidden>
+    <button class="language" type="button">English</button>
+    <button id="unseal" type="button">
+      <span class="envelope" aria-hidden="true">
+        <span class="envelope-back shell"></span>
+        <span class="letter">
+          <span class="letter-name"></span>
+          <span class="mini-covers"></span>
+        </span>
+        <span class="pocket shell">
+          <svg viewBox="0 0 720 424">
+            <defs>
+              <linearGradient id="paper-side" x1="0" y1=".35" x2="1" y2=".65">
+                <stop stop-color="#f4ecde"/><stop offset=".4" stop-color="#d7cab6"/>
+                <stop offset=".63" stop-color="#d3c5b1"/><stop offset="1" stop-color="#ede3d4"/>
+              </linearGradient>
+              <linearGradient id="paper-base" x1=".14" y1=".2" x2=".85" y2="1">
+                <stop stop-color="#e3d9c8"/><stop offset=".58" stop-color="#f4eddf"/><stop offset="1" stop-color="#efe6d7"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#paper-side)" d="M0 3 360 226 720 3V424H0Z"/>
+            <path fill="#8d7a5d" opacity=".24" d="M0 421 338 187Q360 172 382 187L720 421V424H0Z"/>
+            <path fill="url(#paper-base)" stroke="#fffbee" stroke-width="1.6" d="M-2 425 339 190Q360 176 381 190L722 425Z"/>
+          </svg>
+          <span class="sender">
+            <span><b></b><i lang="en"></i></span>
+            <span class="sender-role" lang="en"></span>
+          </span>
+          <img class="postmark" alt="" src="assets/postmark.svg">
+        </span>
+        <span class="lid shell">
+          <span class="flap">
+            <span class="flap-out">
+              <span class="brand" lang="en">Portfolio</span>
+              <img class="seal" src="assets/seal.svg" alt="">
+            </span>
+            <span class="flap-in"></span>
+          </span>
+        </span>
+      </span>
+      <span class="open-prompt underlined">
+        <span></span><svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
+      </span>
+    </button>
+  </section>
+
+  <main id="home" hidden>
     <header class="masthead">
       <div class="brand" lang="en">Portfolio</div>
       <nav class="utilities">
@@ -40,7 +86,7 @@
       <div class="identity">
         <img id="portrait" alt="" width="120" height="150" hidden>
         <div>
-          <h1 id="name"></h1>
+          <h1 id="name" tabindex="-1"></h1>
           <p id="role"></p>
         </div>
       </div>

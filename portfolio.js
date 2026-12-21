@@ -1,5 +1,7 @@
 const $ = selector => document.querySelector(selector);
 const number = n => String(n).padStart(2, "0");
+const invitation = $("#invitation");
+const unseal = $("#unseal");
 const home = $("#home");
 const collection = $("#collection");
 const gallery = createGallery(openCategory);
@@ -16,6 +18,31 @@ const local = value => typeof value === "string" ? value : value[language] || va
 const t = (zh, en) => language === "zh" ? zh : en;
 const github = "https://github.com/" + profile.github;
 const pending = () => t("待更新", "Coming soon");
+
+function renderEnvelope() {
+  $(".sender b").textContent = profile.name.zh;
+  $(".sender i").textContent = profile.name.en;
+  $(".sender-role").textContent = profile.role.en;
+  $(".letter-name").textContent = local(profile.name);
+  $(".open-prompt span").textContent = t("点击拆信", "Open letter");
+  unseal.ariaLabel = t("点击拆信，浏览" + local(profile.name) + "的作品集", "Open letter from " + local(profile.name) + " to view the portfolio");
+}
+
+async function openLetter() {
+  if (invitation.hidden || invitation.inert) return;
+  invitation.inert = home.inert = true;
+  unseal.classList.add("opening");
+  home.classList.add("received");
+  home.hidden = false;
+  gallery.layout();
+  await Promise.allSettled(home.getAnimations().map(animation => animation.finished));
+  invitation.hidden = true;
+  home.inert = false;
+  home.classList.remove("received");
+  if (!selected) $("#name").focus({ preventScroll: true });
+}
+
+unseal.onclick = openLetter;
 
 function addLink(container, label, href) {
   if (!href) return;
@@ -143,6 +170,7 @@ function route() {
   selected = categories.find(category => "#" + category.id === location.hash);
   setTitle();
   if (selected) {
+    invitation.hidden = true;
     const index = categories.indexOf(selected);
     gallery.select(index);
     home.hidden = true;
@@ -152,6 +180,7 @@ function route() {
     $("#deck").focus({ preventScroll: true });
     return;
   }
+  if (!invitation.hidden) return;
   const wasOpen = !collection.hidden;
   collection.hidden = true;
   home.hidden = false;
@@ -186,6 +215,7 @@ function renderLanguage() {
     button.textContent = t("English", "中文");
     button.lang = t("en", "zh-CN");
   });
+  renderEnvelope();
   renderProfile();
   renderGallery();
   if (selected) renderCollection(depth.current());
@@ -202,5 +232,20 @@ document.querySelectorAll(".language").forEach(button => {
   };
 });
 
+// A click on the GitHub profile already counts as opening the envelope.
+const autoOpen = location.hash === "#open";
+if (!location.hash || autoOpen) {
+  invitation.hidden = false;
+  for (const category of categories) {
+    const cover = new Image();
+    cover.src = category.cover;
+    cover.alt = "";
+    $(".mini-covers").append(cover);
+  }
+}
 renderLanguage();
 route();
+if (autoOpen) {
+  history.replaceState(null, "", location.href.split("#")[0]);
+  window.addEventListener("load", openLetter, { once: true });
+}

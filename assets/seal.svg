@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 160" width="480" height="480">
+  <defs>
+    <radialGradient id="resin" cx=".48" cy=".52" r=".52">
+      <stop stop-color="#18342b"/>
+      <stop offset=".69" stop-color="#294b3e"/>
+      <stop offset=".75" stop-color="#132e27"/>
+      <stop offset=".81" stop-color="#416657"/>
+      <stop offset=".87" stop-color="#335244"/>
+      <stop offset=".96" stop-color="#172c26"/>
+      <stop offset="1" stop-color="#3d5844"/>
+    </radialGradient>
+    <linearGradient id="bevel" x1=".22" y1="0" x2=".74" y2="1">
+      <stop stop-color="#a0b7a2"/><stop offset=".33" stop-color="#3c6451"/>
+      <stop offset=".69" stop-color="#112c24"/><stop offset="1" stop-color="#68866d"/>
+    </linearGradient>
+    <linearGradient id="ink" x1=".31" y1="0" x2=".68" y2="1">
+      <stop stop-color="#f8ecc0"/><stop offset=".35" stop-color="#bda777"/>
+      <stop offset=".64" stop-color="#f8eed0"/><stop offset="1" stop-color="#bba578"/>
+    </linearGradient>
+    <path id="wax" d="M79 7C90 7 102 10 109 15S126 19 133 27Q138 33 140 43C143 56 154 56 152 76Q152 89 149 96C146 110 144 111 137 120C127 133 129 136 114 141C101 145 97 152 85 151S70 155 58 150C48 146 36 144 30 135C21 126 16 120 14 108C10 96 4 92 8 72Q11 62 12 51C16 37 26 33 34 24C43 10 49 17 60 12Q71 6 79 7Z"/>
+    <path id="initial" fill-rule="evenodd" d="M33 104Q38 104 45 101C57 84 63 62 79 48C66 49 44 58 47 72C37 71 39 59 54 51C76 39 111 34 118 60C126 86 94 115 62 113Q52 113 44 109Q36 112 33 104ZM55 105C88 115 119 81 109 58C104 48 94 47 85 47Q69 66 55 105Z"/>
+  </defs>
+  <use xlink:href="#wax" y="3" fill="#10261f"/>
+  <use xlink:href="#wax" fill="url(#resin)" stroke="url(#bevel)" stroke-width="1.9"/>
+  <circle cx="80" cy="80" r="57" fill="#203e33" stroke="url(#bevel)" stroke-width="4"/>
+  <circle cx="80" cy="80" r="51" fill="none" stroke="url(#ink)" opacity=".72" stroke-width="1.15"/>
+  <g transform="rotate(-7 80 80) translate(10 9) scale(.9)">
+    <use xlink:href="#initial" y="2.7" fill="#0d231e"/>
+    <use xlink:href="#initial" fill="url(#ink)"/>
+  </g>
+</svg>
