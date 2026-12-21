@@ -111,13 +111,19 @@ function renderGallery() {
     const status = count ? t(count + " 个公开仓库", count + (count === 1 ? " public repository" : " public repositories")) : pending();
     link.dataset.index = index;
     link.href = "#" + category.id;
-    link.dataset.open = [name, status, t("进入分类", "Explore")].join(" · ");
+    const first = count ? local(category.items[0].name) : "";
+    link.dataset.open = [name, first, status, t("进入分类", "Explore")].filter(Boolean).join(" · ");
     link.dataset.select = t("移到中间", "Bring into view") + " · " + name;
-    link.querySelector(".cover").dataset.category = category.id;
-    link.querySelector("img").src = category.cover;
-    link.querySelector("strong").textContent = name;
+    const cover = link.querySelector(".cover");
+    cover.dataset.category = category.id;
+    cover.querySelector(".category-name").textContent = name;
+    const preview = cover.querySelector(".preview");
+    preview.replaceChildren(...category.items.slice(0, 3).map(item => makeCard(item, category, true)));
+    if (!count) preview.append(makeEmpty(category));
+    // GitHub can finish loading while the copies are still flying out of the envelope.
+    stack.children[index]?.querySelector(".preview").replaceWith(preview.cloneNode(true));
     link.querySelector(".progress").textContent = number(index + 1) + " / " + number(categories.length);
-    link.querySelector(".status").textContent = status;
+    link.querySelector(".status").textContent = count ? status : "";
     link.querySelector(".view span").textContent = t("进入分类", "Explore");
     const tab = nav.children[index] || nav.appendChild(document.createElement("a"));
     tab.href = "#" + category.id;
@@ -126,15 +132,33 @@ function renderGallery() {
   gallery.layout();
 }
 
-function makeCard(item) {
-  const link = $("#card-template").content.firstElementChild.cloneNode(true);
-  link.href = github + "/" + encodeURIComponent(item.repo);
-  link.querySelector(".repo").textContent = item.repo;
-  link.querySelector("strong").textContent = local(item.name);
-  link.querySelector(".summary").textContent = local(item.summary);
-  link.querySelector(".destination").textContent = t("在 GitHub 查看仓库", "View on GitHub");
-  link.querySelector("img").src = item.image || selected.cover;
-  return link;
+// Keep the category as the only link on the homepage. The full card opens the repository.
+function makeCard(item, category, miniature = false) {
+  const card = document.createElement(miniature ? "span" : "a");
+  card.className = miniature ? "mini-entry" : "entry";
+  card.append($("#card-template").content.cloneNode(true));
+  card.querySelector(".repo").textContent = item.repo;
+  card.querySelector("strong").textContent = local(item.name);
+  card.querySelector(".summary").textContent = local(item.summary);
+  card.querySelector("img").src = item.image || category.cover;
+  if (miniature) return card;
+
+  card.href = github + "/" + encodeURIComponent(item.repo);
+  card.target = "_blank";
+  card.rel = "noopener noreferrer";
+  card.draggable = false;
+  const destination = document.createElement("span");
+  destination.className = "destination";
+  destination.textContent = t("在 GitHub 查看仓库", "View on GitHub");
+  card.append(destination);
+  return card;
+}
+
+function makeEmpty(category) {
+  const card = $("#empty-template").content.firstElementChild.cloneNode(true);
+  card.querySelector("use").setAttribute("href", "#empty-" + category.id);
+  card.querySelector(".empty-label").textContent = pending();
+  return card;
 }
 
 function renderCollection(start = 0) {
@@ -147,16 +171,10 @@ function renderCollection(start = 0) {
   deck.ariaLabel = local(selected.name);
   $("#previous").ariaLabel = t("上一张", "Previous card");
   $("#next").ariaLabel = t("下一张", "Next card");
-  depth.set(selected.items.map(makeCard), start);
+  depth.set(selected.items.map(item => makeCard(item, selected)), start);
   if (!selected.items.length) {
-    const placeholder = document.createElement("div");
-    placeholder.className = "empty";
-    const art = document.createElement("img");
-    art.src = selected.cover;
-    art.alt = "";
-    const message = document.createElement("p");
-    message.textContent = syncing ? t("正在读取 GitHub…", "Loading from GitHub…") : pending();
-    placeholder.append(art, message);
+    const placeholder = makeEmpty(selected);
+    if (syncing) placeholder.querySelector(".empty-label").textContent = t("正在读取 GitHub…", "Loading from GitHub…");
     $("#cards").append(placeholder);
   }
 }
@@ -164,7 +182,7 @@ function renderCollection(start = 0) {
 async function syncPortfolio() {
   const repos = await loadRepositories(profile.github, categories);
   syncing = false;
-  const emptyMessage = $("#cards .empty p");
+  const emptyMessage = $("#cards .empty-label");
   if (emptyMessage) emptyMessage.textContent = pending();
   if (!repos) return;
   const custom = new Map(categories.flatMap(group => group.items.map(item => [item.repo.toLowerCase(), item])));
