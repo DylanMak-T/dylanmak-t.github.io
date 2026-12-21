@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 400" width="800" height="800">
+  <defs>
+    <radialGradient id="ground" cx=".52" cy=".45" r=".75">
+      <stop stop-color="#345b4c"/><stop offset="1" stop-color="#19352f"/>
+    </radialGradient>
+    <linearGradient id="glass" x1=".1" y1=".25" x2="1" y2=".8">
+      <stop stop-color="#9ebfac" stop-opacity=".7"/><stop offset=".34" stop-color="#e2ebc6" stop-opacity=".87"/>
+      <stop offset=".7" stop-color="#719689" stop-opacity=".74"/><stop offset="1" stop-color="#b4c9a0"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".94" y2=".03">
+      <stop stop-color="#fffad7"/><stop offset=".18" stop-color="#739284"/><stop offset=".47" stop-color="#a7c6b0"/>
+      <stop offset=".51" stop-color="#feffde"/><stop offset=".6" stop-color="#819e8c"/><stop offset="1" stop-color="#d2deb6"/>
+    </linearGradient>
+    <pattern id="lines" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(27)">
+      <path d="M0 0V4" stroke="#fff9d4" stroke-width="1.25"/>
+    </pattern>
+    <path id="plane" d="M-123 6Q-135 0-123-6L-12-63Q0-69 12-63L123-6Q135 0 123 6L12 63Q0 69-12 63Z"/>
+    <g id="layer">
+      <path fill="url(#rim)" d="M-129 0v6q0 3 6 6L-12 69Q0 75 12 69L123 12q6-3 6-6V0L0 66Z"/>
+      <use xlink:href="#plane" fill="url(#glass)" stroke="#faffd4" stroke-width="1.2"/>
+      <use xlink:href="#plane" fill="url(#lines)"/>
+    </g>
+  </defs>
+  <rect width="400" height="400" fill="url(#ground)"/>
+  <g fill="none" stroke="#c5d8bb">
+    <path d="M124 76v200M276 76v200M200 42v272" stroke-dasharray="1 5" opacity=".45"/>
+    <path d="M362 24v16m-8-8h16M25 183h10m330 0h10"/>
+  </g>
+  <g transform="translate(200 186)">
+    <use xlink:href="#layer" y="57" opacity=".56"/>
+    <use xlink:href="#layer" opacity=".83"/>
+    <use xlink:href="#layer" y="-57"/>
+    <g transform="translate(0 -57)" fill="none" stroke="#fffde0">
+      <use xlink:href="#plane" transform="scale(.71)" stroke-width="1.7"/>
+      <use xlink:href="#plane" transform="scale(.415)" stroke-width="2.6"/>
+      <use xlink:href="#plane" transform="scale(.15)" fill="#f5f6d0"/>
+    </g>
+  </g>
+</svg>

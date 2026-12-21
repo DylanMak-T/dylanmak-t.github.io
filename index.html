@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f0e8">
+  <meta name="description" content="麦浩天 Dylan，AI 产品经理。浏览我的项目、Skills &amp; Tools 和文章。">
+  <title>麦浩天 Dylan · AI 产品经理</title>
+  <link rel="icon" type="image/svg+xml" href="assets/projects.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="content.js"></script>
+  <script defer src="gallery.js"></script>
+  <script defer src="depth.js"></script>
+  <script defer src="portfolio.js"></script>
+  <script defer src="background.js"></script>
+</head>
+<body>
+  <canvas id="grain-mass" aria-hidden="true"></canvas>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 16 16">
+      <path d="M2 14 14 2M3 2h11v11" fill="none" stroke="currentColor" stroke-width="1.55"/>
+    </symbol>
+    <symbol id="down" viewBox="0 0 16 20">
+      <path d="M8 1v17m-5-5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    </symbol>
+    <symbol id="chevron" viewBox="0 0 20 20">
+      <path d="m7 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+  </svg>
+
+  <main id="home">
+    <header class="masthead">
+      <div class="brand" lang="en">Portfolio</div>
+      <nav class="utilities">
+        <span id="contacts"></span>
+        <button class="language" type="button">English</button>
+      </nav>
+    </header>
+    <section class="intro" aria-labelledby="name">
+      <div class="identity">
+        <img id="portrait" alt="" width="120" height="150" hidden>
+        <div>
+          <h1 id="name"></h1>
+          <p id="role"></p>
+        </div>
+      </div>
+      <p id="bio"></p>
+      <div class="actions">
+        <a id="work" class="underlined" href="#projects">
+          <span></span><svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+      </div>
+    </section>
+    <section id="gallery">
+      <div id="frames"></div>
+      <button id="browse" type="button" hidden>
+        <span></span><svg aria-hidden="true"><use href="#down"/></svg>
+      </button>
+    </section>
+  </main>
+
+  <template id="frame-template">
+    <a class="frame" draggable="false">
+      <span class="cover">
+        <img draggable="false" alt="">
+        <span class="progress"></span>
+        <strong></strong>
+      </span>
+      <span class="caption">
+        <span class="status"></span>
+        <span class="view"><span></span><svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></span>
+      </span>
+    </a>
+  </template>
+
+  <main id="collection" hidden>
+    <header class="collection-bar">
+      <button id="back" class="underlined" type="button">
+        <svg aria-hidden="true"><use href="#down"/></svg><span></span>
+      </button>
+      <nav id="categories"></nav>
+      <button class="language" type="button"></button>
+    </header>
+    <section id="deck" tabindex="-1">
+      <div id="cards"></div>
+      <button type="button" id="previous" class="step" hidden><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+      <button type="button" id="next" class="step" hidden><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+      <div id="dots" hidden></div>
+      <span class="sr-only" id="announcement" aria-live="polite" aria-atomic="true"></span>
+    </section>
+  </main>
+
+  <template id="card-template">
+    <a class="entry" target="_blank" rel="noopener noreferrer" draggable="false">
+      <span class="entry-meta">
+        <span class="repo"></span>
+        <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
+      </span>
+      <img alt="" draggable="false">
+      <span class="entry-copy"><strong></strong><span class="summary"></span></span>
+      <span class="destination"></span>
+    </a>
+  </template>
+  <noscript>请启用 JavaScript 浏览作品集，或直接访问 <a href="https://github.com/DylanMak-T">GitHub</a>。</noscript>
+</body>
+</html>

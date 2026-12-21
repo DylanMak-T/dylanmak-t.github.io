@@ -1,0 +1,47 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="800" height="800">
+  <rect width="400" height="400" fill="#e2d5c5"/>
+  <path d="M362 24v16m-8-8h16M25 183h10m330 0h10" fill="none" stroke="#6e3d2c"/>
+  <defs>
+    <path id="sheet" d="M66 169 C140 55 205 252 279 156 L334 94 C260 190 195 -7 121 107Z" />
+  </defs>
+  <g stroke="#653f31" stroke-width="1.25" stroke-linejoin="round" fill="#f6eada">
+    <use xlink:href="#sheet" y="100.8"/>
+    <use xlink:href="#sheet" y="98"/>
+    <use xlink:href="#sheet" y="95.2"/>
+    <use xlink:href="#sheet" y="92.4"/>
+    <use xlink:href="#sheet" y="89.6"/>
+    <use xlink:href="#sheet" y="86.8"/>
+    <use xlink:href="#sheet" y="84"/>
+    <use xlink:href="#sheet" y="81.2"/>
+    <use xlink:href="#sheet" y="78.4"/>
+    <use xlink:href="#sheet" y="75.6"/>
+    <use xlink:href="#sheet" y="72.8"/>
+    <use xlink:href="#sheet" y="70"/>
+    <use xlink:href="#sheet" y="67.2"/>
+    <use xlink:href="#sheet" y="64.4"/>
+    <use xlink:href="#sheet" y="61.6"/>
+    <use xlink:href="#sheet" y="58.8"/>
+    <use xlink:href="#sheet" y="56"/>
+    <use xlink:href="#sheet" y="53.2"/>
+    <use xlink:href="#sheet" y="50.4"/>
+    <use xlink:href="#sheet" y="47.6"/>
+    <use xlink:href="#sheet" y="44.8"/>
+    <use xlink:href="#sheet" y="42"/>
+    <use xlink:href="#sheet" y="39.2"/>
+    <use xlink:href="#sheet" y="36.4"/>
+    <use xlink:href="#sheet" y="33.6"/>
+    <use xlink:href="#sheet" y="30.8"/>
+    <use xlink:href="#sheet" y="28"/>
+    <use xlink:href="#sheet" y="25.2"/>
+    <use xlink:href="#sheet" y="22.4"/>
+    <use xlink:href="#sheet" y="19.6"/>
+    <use xlink:href="#sheet" y="16.8"/>
+    <use xlink:href="#sheet" y="14"/>
+    <use xlink:href="#sheet" y="11.2"/>
+    <use xlink:href="#sheet" y="8.4"/>
+    <use xlink:href="#sheet" y="5.6"/>
+    <use xlink:href="#sheet" y="2.8"/>
+    <use xlink:href="#sheet" y="0"/>
+  </g>
+  <path d="M135 103 C160 85 192 95 220 111M130 110 C155 92 187 102 215 118M125 117 C150 99 182 109 210 125M120 124 C142 109 160 113 178 118" stroke="#855e4a" fill="none" stroke-width="1.5"/>
+</svg>

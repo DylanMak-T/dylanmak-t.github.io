@@ -1,0 +1,206 @@
+const $ = selector => document.querySelector(selector);
+const number = n => String(n).padStart(2, "0");
+const home = $("#home");
+const collection = $("#collection");
+const gallery = createGallery(openCategory);
+const depth = createDepthCarousel($("#deck"));
+let language = "zh";
+let selected = null;
+let returnTo = null;
+
+try {
+  if (localStorage.getItem("portfolio-language") === "en") language = "en";
+} catch { /* Storage is optional for a local copy. */ }
+
+const local = value => typeof value === "string" ? value : value[language] || value.zh || value.en;
+const t = (zh, en) => language === "zh" ? zh : en;
+const github = "https://github.com/" + profile.github;
+const pending = () => t("待更新", "Coming soon");
+
+function addLink(container, label, href) {
+  if (!href) return;
+  const link = document.createElement("a");
+  link.textContent = label;
+  link.href = href;
+  if (!href.startsWith("mailto:")) {
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
+  container.append(link);
+}
+
+function renderProfile() {
+  $("#name").textContent = local(profile.name);
+  $("#role").textContent = local(profile.role);
+  $("#bio").textContent = local(profile.bio);
+  const portrait = $("#portrait");
+  portrait.hidden = !profile.portrait;
+  if (profile.portrait) {
+    portrait.src = profile.portrait;
+    portrait.alt = local(profile.name);
+  }
+  const contacts = $("#contacts");
+  contacts.replaceChildren();
+  addLink(contacts, "GitHub ↗", github);
+  const cv = profile.resume;
+  const cvLabel = cv[language] ? t("简历", "Résumé") : t("简历（英文）", "Résumé (中文)");
+  addLink(contacts, cvLabel, cv[language] || cv.zh || cv.en);
+  if (profile.email) addLink(contacts, t("邮件", "Email"), "mailto:" + profile.email);
+  $("#work span").textContent = t("查看项目", "View projects");
+  $("#browse span").textContent = t("滑动浏览分类", "Browse categories");
+  $("#gallery").ariaLabel = t("作品分类", "Portfolio categories");
+}
+
+function renderGallery() {
+  const track = $("#frames");
+  const template = $("#frame-template").content.firstElementChild;
+  const nav = $("#categories");
+  nav.ariaLabel = t("选择分类", "Choose category");
+  categories.forEach((category, index) => {
+    const link = track.children[index] || track.appendChild(template.cloneNode(true));
+    const name = local(category.name);
+    const count = category.items.length;
+    const status = count ? t(count + " 个公开仓库", count + (count === 1 ? " public repository" : " public repositories")) : pending();
+    link.dataset.index = index;
+    link.href = "#" + category.id;
+    link.dataset.open = [name, status, t("进入分类", "Explore")].join(" · ");
+    link.dataset.select = t("移到中间", "Bring into view") + " · " + name;
+    link.querySelector("img").src = category.cover;
+    link.querySelector("strong").textContent = name;
+    link.querySelector(".progress").textContent = number(index + 1) + " / " + number(categories.length);
+    link.querySelector(".status").textContent = status;
+    link.querySelector(".view span").textContent = t("进入分类", "Explore");
+    const tab = nav.children[index] || nav.appendChild(document.createElement("a"));
+    tab.href = "#" + category.id;
+    tab.textContent = name;
+  });
+  gallery.layout();
+}
+
+function makeCard(item) {
+  const link = $("#card-template").content.firstElementChild.cloneNode(true);
+  link.href = github + "/" + encodeURIComponent(item.repo);
+  link.querySelector(".repo").textContent = item.repo;
+  link.querySelector("strong").textContent = local(item.name);
+  link.querySelector(".summary").textContent = local(item.summary);
+  link.querySelector(".destination").textContent = t("在 GitHub 查看仓库", "View on GitHub");
+  link.querySelector("img").src = item.image || selected.cover;
+  return link;
+}
+
+function renderCollection(start = 0) {
+  $("#back span").textContent = t("返回首页", "Back home");
+  for (const tab of $("#categories").children) {
+    if (tab.hash === location.hash) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  }
+  const deck = $("#deck");
+  deck.ariaLabel = local(selected.name);
+  $("#previous").ariaLabel = t("上一张", "Previous card");
+  $("#next").ariaLabel = t("下一张", "Next card");
+  depth.set(selected.items.map(makeCard), start);
+  if (!selected.items.length) {
+    const placeholder = document.createElement("div");
+    placeholder.className = "empty";
+    const art = document.createElement("img");
+    art.src = selected.cover;
+    art.alt = "";
+    const message = document.createElement("p");
+    message.textContent = pending();
+    placeholder.append(art, message);
+    $("#cards").append(placeholder);
+  }
+}
+
+function setTitle() {
+  document.title = (selected ? local(selected.name) : t("个人作品集", "Portfolio")) + " — " + local(profile.name);
+}
+
+history.scrollRestoration = "manual";
+function openCategory(index, trigger) {
+  gallery.select(index);
+  returnTo = { trigger, top: trigger.getBoundingClientRect().top };
+  history.pushState({ fromHome: true }, "", "#" + categories[index].id);
+  route();
+}
+
+// Switching category inside the collection keeps Back a one-step trip home.
+$("#categories").onclick = event => {
+  const tab = event.target.closest("a");
+  if (!tab || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (location.hash === tab.hash) return;
+  history.replaceState(history.state, "", tab.hash);
+  route();
+};
+$("#work").onclick = event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  openCategory(0, event.currentTarget);
+};
+
+function route() {
+  selected = categories.find(category => "#" + category.id === location.hash);
+  setTitle();
+  if (selected) {
+    const index = categories.indexOf(selected);
+    gallery.select(index);
+    home.hidden = true;
+    collection.hidden = false;
+    renderCollection();
+    window.scrollTo(0, 0);
+    $("#deck").focus({ preventScroll: true });
+    return;
+  }
+  const wasOpen = !collection.hidden;
+  collection.hidden = true;
+  home.hidden = false;
+  gallery.layout();
+  if (!wasOpen) return;
+  const current = $("#frames").children[gallery.current()];
+  const trigger = returnTo?.trigger === $("#work") ? $("#work") : current;
+  if (returnTo && returnTo.trigger === trigger) {
+    window.scrollBy(0, trigger.getBoundingClientRect().top - returnTo.top);
+  } else {
+    trigger.scrollIntoView({ block: "center" });
+  }
+  trigger.focus({ preventScroll: true });
+  returnTo = null;
+}
+
+$("#back").onclick = () => {
+  if (history.state?.fromHome) history.back();
+  else {
+    history.replaceState(null, "", location.href.split("#")[0]);
+    route();
+  }
+};
+window.addEventListener("popstate", route);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && selected) $("#back").click();
+});
+
+function renderLanguage() {
+  document.documentElement.lang = t("zh-CN", "en");
+  document.querySelectorAll(".language").forEach(button => {
+    button.textContent = t("English", "中文");
+    button.lang = t("en", "zh-CN");
+  });
+  renderProfile();
+  renderGallery();
+  if (selected) renderCollection(depth.current());
+  setTitle();
+}
+
+document.querySelectorAll(".language").forEach(button => {
+  button.onclick = () => {
+    const y = scrollY;
+    language = t("en", "zh");
+    try { localStorage.setItem("portfolio-language", language); } catch { /* Storage is optional. */ }
+    renderLanguage();
+    window.scrollTo(0, y);
+  };
+});
+
+renderLanguage();
+route();
