@@ -72,8 +72,8 @@ h1, h2, p, strong { overflow-wrap: anywhere; }
   transition: transform .25s;
 }
 
-/* Paper envelope. The back, letter, pocket and folding lid are separate planes. */
-body { --opening-time: 3.1s; }
+/* Paper envelope. The cards travel between the lining and the front pocket. */
+body { --opening-time: 4.1s; }
 html:has(#invitation:not([hidden])) { overflow: hidden; }
 #invitation {
   position: fixed;
@@ -185,38 +185,33 @@ html:has(#invitation:not([hidden])) { overflow: hidden; }
   gap: .7em;
 }
 .open-prompt:lang(en) { letter-spacing: .015em; }
-.letter {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-}
-.letter::before, .letter::after {
+.envelope-back::before {
   content: "";
   position: absolute;
   inset: 4% 3% 2%;
   border-radius: .45cqw;
-}
-.letter::before {
-  background: var(--stock), #fffcf5;
+  background: var(--stock), linear-gradient(170deg, #fffcf5, #e0d5c2 65%);
   box-shadow: 0 .4cqw 1.4cqw #2b231520, inset 0 0 0 1px #fffef9;
 }
-.letter::after {
-  z-index: 3;
-  background: linear-gradient(170deg, #32251280, #523c2230 40%, transparent 74%);
+.mini-covers {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  margin: auto;
+  width: 36cqw;
+  height: 36cqw;
 }
-.mini-covers { position: relative; width: 36cqw; aspect-ratio: 1; }
-.mini-covers img {
+.mini-covers .cover {
+  --launch: 1.2s;
   --side: 0;
+  --fan: translate(calc(var(--side) * 92%), 15%) rotate(calc(var(--side) * 9deg));
   position: absolute;
   inset: 0;
-  width: 100%;
-  box-shadow: 0 1cqw 2cqw #1c281c25;
+  box-shadow: 0 .4cqw .7cqw #34200f13, 0 2.2cqw 3.6cqw -1cqw #34200f42;
 }
-.mini-covers img:first-child { z-index: 2; }
-.mini-covers img:nth-child(2) { --side: 1; }
-.mini-covers img:nth-child(3) { --side: -1; }
+.mini-covers .cover:first-child { --fan: translate(0, -14%) rotate(0deg); z-index: 1; }
+.mini-covers .cover:nth-child(2) { --launch: 1.64s; --side: 1; }
+.mini-covers .cover:nth-child(3) { --launch: 2.08s; --side: -1; }
 @media (hover:hover) {
   #unseal:not(.opening):hover .envelope { transform: translateY(-1.7%) rotate(-2.5deg); }
   #unseal:not(.opening):hover .seal { transform: scale(1.055) rotate(5deg); }
@@ -232,7 +227,7 @@ html:has(#invitation:not([hidden])) { overflow: hidden; }
   #unseal { width: min(78vw, 90svh); transform: translateY(-9%); }
   .open-prompt { top: calc(100% + 16px); }
 }
-/* Turn the lid over its top crease, draw out the insert, then fan out the covers. */
+/* Stagger the lift, then move the complete fan onto the gallery arc in one beat. */
 @media (prefers-reduced-motion: no-preference) {
   .opening { cursor: default; }
   .opening .open-prompt, #invitation[inert] .language { opacity: 0; transition: opacity .32s; }
@@ -241,10 +236,11 @@ html:has(#invitation:not([hidden])) { overflow: hidden; }
   .opening .shell { animation: lower-envelope var(--opening-time) both; }
   .opening .lid { animation: lower-envelope var(--opening-time) both, tuck 1.12s .22s both linear; }
   .opening .flap { animation: unfold 1.12s .22s both; }
-  .opening .letter { animation: deliver var(--opening-time) both; }
-  .opening .letter::after { animation: lift-shadow var(--opening-time) both; }
-  .opening .letter::before { animation: dissolve var(--opening-time) both; }
-  .opening .mini-covers img { animation: fan-out var(--opening-time) both; }
+  .opening .mini-covers { animation: float-fan var(--opening-time) both; }
+  .opening .mini-covers .cover {
+    animation: fly-out .9s var(--launch) both,
+               join-gallery 1s calc(var(--opening-time) - 1s) forwards;
+  }
   #home.received { animation: reveal var(--opening-time) both; }
   #home.received #frames { animation: settle-covers var(--opening-time) both; }
   @keyframes release-seal {
@@ -257,41 +253,42 @@ html:has(#invitation:not([hidden])) { overflow: hidden; }
     100% { transform: perspective(185cqw) rotateX(179deg); }
   }
   @keyframes tuck { 0%,49.99% { z-index: 4; } 50%,100% { z-index: 1; } }
-  @keyframes lift-shadow {
-    15% { opacity: 1; }
-    38% { opacity: .38; }
-    60%,100% { opacity: 0; }
-  }
   @keyframes lower-envelope {
-    0%,6% { transform: none; animation-timing-function: ease-in-out; }
-    39% { transform: translateY(20%); animation-timing-function: cubic-bezier(.46,.01,.55,1); }
-    59% { opacity: 1; }
-    79%,100% { transform: translateY(210%); opacity: 0; }
+    0%,5% { transform: none; animation-timing-function: ease-in-out; }
+    32%,55% { transform: translateY(55%); animation-timing-function: cubic-bezier(.46,.01,.55,1); }
+    66% { opacity: 1; }
+    78%,100% { transform: translateY(220%); opacity: 0; }
   }
-  @keyframes deliver {
-    0%,6% { transform: none; animation-timing-function: ease-in-out; }
-    39% { transform: translateY(20%); animation-timing-function: cubic-bezier(.45,0,.25,1); }
-    59% { transform: translateY(-16%) rotate(-1.6deg); animation-timing-function: ease-in-out; }
-    75%,100% { transform: none; }
+  @keyframes float-fan {
+    0%,58% { transform: translateY(-64%); animation-timing-function: ease-in-out; }
+    76%,100% { transform: none; }
   }
-  @keyframes dissolve { 0%,64% { opacity: 1; } 81%,100% { opacity: 0; } }
-  @keyframes fan-out {
-    0%,43% { transform: translateX(calc(var(--side) * 9%)) rotate(calc(var(--side) * 3deg)); }
-    66%,70% {
-      transform: translateX(calc(var(--side) * 58%)) rotate(calc(var(--side) * 9deg));
-      animation-timing-function: cubic-bezier(.4,0,.2,1);
+  @keyframes fly-out {
+    0% {
+      opacity: 0;
+      transform: translate(0, 194%) rotate(-3deg) scale(.76);
+      animation-timing-function: cubic-bezier(.38,0,.7,.54);
     }
-    94%,100% { transform: var(--destination); box-shadow: none; }
-    95% { opacity: 1; }
+    10% { opacity: 1; }
+    36% {
+      transform: translate(calc(var(--side) * 36%), 82%) rotate(calc(var(--side) * 8deg - 2deg)) scale(.93);
+      animation-timing-function: cubic-bezier(.21,.64,.24,1);
+    }
+    100% { transform: var(--fan); }
+  }
+  @keyframes join-gallery {
+    0% { transform: var(--fan); animation-timing-function: cubic-bezier(.4,0,.2,1); }
+    86%,100% { transform: var(--destination); box-shadow: none; }
+    88% { opacity: 1; }
     100% { opacity: 0; }
   }
   @keyframes reveal {
-    0%,78% { opacity: 0; }
-    95%,100% { opacity: 1; }
+    0%,80% { opacity: 0; }
+    96%,100% { opacity: 1; }
   }
   @keyframes settle-covers {
-    0%,92% { opacity: 0; }
-    95%,100% { opacity: 1; }
+    0%,95% { opacity: 0; }
+    97%,100% { opacity: 1; }
   }
 }
 
@@ -380,11 +377,12 @@ html:has(#invitation:not([hidden])) { overflow: hidden; }
   container-type: inline-size;
 }
 .cover img { width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
-.frame[href="#projects"] .cover { background: var(--accent); color: #f5f4dc; }
-.frame[href="#skills-tools"] .cover { background: #d2dcd1; color: #223d36; }
+.cover[data-category="projects"] { background: var(--accent); color: #f5f4dc; }
+.cover[data-category="skills-tools"] { background: #d2dcd1; color: #223d36; }
+.cover[data-category="articles"] { color: var(--ink); }
 .cover strong, .progress { position: absolute; left: 7%; }
 .cover strong { bottom: 6.2%; font-size: 9.4cqw; font-weight: 500; line-height: 1.22; letter-spacing: .03em; }
-.cover strong:lang(en), .frame[href="#skills-tools"] strong { letter-spacing: -.03em; font-size: 9.1cqw; }
+.cover strong:lang(en), .cover[data-category="skills-tools"] strong { letter-spacing: -.03em; font-size: 9.1cqw; }
 .progress { top: 6.4%; font: 4cqw/1.3 "SFMono-Regular", Consolas, monospace; letter-spacing: .05em; }
 .caption {
   display: flex;

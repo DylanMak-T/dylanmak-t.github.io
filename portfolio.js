@@ -2,6 +2,7 @@ const $ = selector => document.querySelector(selector);
 const number = n => String(n).padStart(2, "0");
 const invitation = $("#invitation");
 const unseal = $("#unseal");
+const stack = $(".mini-covers");
 const home = $("#home");
 const collection = $("#collection");
 const gallery = createGallery(openCategory);
@@ -27,8 +28,7 @@ function renderEnvelope() {
 // Match the last frame of each paper card to its cover on the gallery arc.
 function alignCovers() {
   const origin = unseal.getBoundingClientRect();
-  const stack = $(".mini-covers");
-  const side = stack.offsetWidth;
+  const side = parseFloat(getComputedStyle(stack).width);
   if (!side) return;
   Array.from(stack.children).forEach((card, index) => {
     const frame = $("#frames").children[index];
@@ -43,6 +43,10 @@ function alignCovers() {
 async function openLetter() {
   if (invitation.hidden || invitation.inert) return;
   invitation.inert = home.inert = true;
+  // Copy the current language and artwork before the gallery applies perspective.
+  for (const cover of document.querySelectorAll("#frames .cover")) {
+    stack.append(cover.cloneNode(true));
+  }
   unseal.classList.add("opening");
   home.classList.add("received");
   home.hidden = false;
@@ -52,6 +56,7 @@ async function openLetter() {
   await Promise.allSettled(home.getAnimations().map(animation => animation.finished));
   window.removeEventListener("resize", alignCovers);
   invitation.hidden = true;
+  stack.replaceChildren();
   home.inert = false;
   home.classList.remove("received");
   if (!selected) $("#name").focus({ preventScroll: true });
@@ -107,6 +112,7 @@ function renderGallery() {
     link.href = "#" + category.id;
     link.dataset.open = [name, status, t("进入分类", "Explore")].join(" · ");
     link.dataset.select = t("移到中间", "Bring into view") + " · " + name;
+    link.querySelector(".cover").dataset.category = category.id;
     link.querySelector("img").src = category.cover;
     link.querySelector("strong").textContent = name;
     link.querySelector(".progress").textContent = number(index + 1) + " / " + number(categories.length);
@@ -249,15 +255,7 @@ document.querySelectorAll(".language").forEach(button => {
 
 // A click on the GitHub profile already counts as opening the envelope.
 const autoOpen = location.hash === "#open";
-if (!location.hash || autoOpen) {
-  invitation.hidden = false;
-  for (const category of categories) {
-    const cover = new Image();
-    cover.src = category.cover;
-    cover.alt = "";
-    $(".mini-covers").append(cover);
-  }
-}
+if (!location.hash || autoOpen) invitation.hidden = false;
 renderLanguage();
 route();
 if (autoOpen) {
