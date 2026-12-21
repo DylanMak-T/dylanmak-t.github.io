@@ -1,5 +1,5 @@
-// Use images committed to the skill itself, never badges or links to third-party sites.
-function skillCover(owner, repo, branch, tree) {
+// Pick from files committed to this repository, without following external links.
+function repositoryCover(owner, repo, branch, tree) {
   let best;
   let bestRank = Infinity;
   for (const file of tree) {
@@ -74,16 +74,15 @@ async function loadRepositories(owner, categories) {
         else if ([name, ...topics, summary].some(value => /\bskills?\b/i.test(value.replaceAll("_", "-")))) {
           category = "skills-tools";
         }
-        const item = { repo: repo.name, summary, category: category || "projects" };
+        const item = { repo: repo.name, summary, category };
         items.push(item);
 
-        // A known skill still needs its tree for the cover. Unknown repos use the same request for both.
-        if (category && (category !== "skills-tools" || custom?.image)) continue;
-        if (!repo.pushed_at || !repo.default_branch) continue;
-        const revision = [repo.id, name, repo.default_branch, repo.pushed_at, category || "auto"].join(":");
+        // Cache file information separately from the category, which can change with a topic edit.
+        if (custom?.image || !repo.pushed_at || !repo.default_branch) continue;
+        const revision = [repo.id, name, repo.default_branch, repo.pushed_at].join(":");
         const known = previous?.find(entry => entry.revision === revision);
         if (known) {
-          item.category = known.category;
+          item.hasSkill = known.hasSkill;
           item.cover = known.cover;
           item.revision = revision;
         } else {
@@ -94,7 +93,7 @@ async function loadRepositories(owner, categories) {
     }
   } catch { return previous; }
 
-  // Inspect paths, never the content of a skill. A slow or empty tree must not hide a repository.
+  // A single file listing supplies both the cover and the SKILL.md check.
   if (pending.length) {
     const signal = AbortSignal.timeout(3500);
     async function inspect() {
@@ -105,15 +104,16 @@ async function loadRepositories(owner, categories) {
           if (response.status === 403 || response.status === 429) { pending.length = 0; return; }
           if (!response.ok) continue;
           const { tree, truncated } = await response.json();
-          if (item.category === "skills-tools" || tree.some(file => file.type === "blob" && /(^|\/)skill\.md$/i.test(file.path))) {
-            item.category = "skills-tools";
-            item.cover = skillCover(owner, item.repo, branch, tree);
-          }
+          item.hasSkill = tree.some(file => file.type === "blob" && /(^|\/)skill\.md$/i.test(file.path));
+          item.cover = repositoryCover(owner, item.repo, branch, tree);
           if (!truncated) item.revision = revision;
         } catch { /* Leave this project eligible for a retry on the next visit. */ }
       }
     }
     await Promise.all([inspect(), inspect(), inspect()]);
+  }
+  for (const item of items) {
+    item.category ??= item.hasSkill ? "skills-tools" : "projects";
   }
   try {
     localStorage.setItem(key, JSON.stringify({ time: Date.now(), items }));

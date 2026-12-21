@@ -71,6 +71,7 @@ function createGallery(openFrame) {
 
   function settle(index = Math.round(position)) {
     cancelAnimationFrame(animation);
+    animation = 0;
     position = target = wrap(index);
     draw();
   }
@@ -109,23 +110,25 @@ function createGallery(openFrame) {
     animation = requestAnimationFrame(animate);
   }
 
-  // A trackpad's trailing wheel events should not advance several more frames.
-  let wheelTime = -Infinity, wheelDistance = 0, advanced = false;
+  // Consume the entire wheel burst, including momentum and small direction reversals.
+  let lastWheelHandled = -Infinity, wheelDistance = 0, wheelConsumed = false;
   region.addEventListener("wheel", event => {
-    if (!arc || drag || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (!arc || drag || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     event.preventDefault();
-    const dy = event.deltaY * (event.deltaMode ? 32 : 1);
-    if (event.timeStamp - wheelTime > 145 || dy * wheelDistance < 0) {
+    // Count only quiet time between the last delivery and the next input, not time in the event queue.
+    if (event.timeStamp - lastWheelHandled > 180) {
       wheelDistance = 0;
-      advanced = false;
+      wheelConsumed = Boolean(animation);
     }
-    wheelTime = event.timeStamp;
+    lastWheelHandled = performance.now();
+    if (wheelConsumed) return;
+
+    const dy = event.deltaY * (event.deltaMode ? 32 : 1);
+    if (dy * wheelDistance < 0) wheelDistance = 0;
     wheelDistance += dy;
-    if (Math.abs(wheelDistance) >= (advanced ? 620 : 12)) {
-      slideTo(target + Math.sign(wheelDistance));
-      advanced = true;
-      wheelDistance = Math.sign(dy);
-    }
+    if (Math.abs(wheelDistance) < 12) return;
+    wheelConsumed = true;
+    slideTo(target + Math.sign(wheelDistance));
   }, { passive: false });
 
   region.addEventListener("pointerdown", event => {
@@ -144,7 +147,10 @@ function createGallery(openFrame) {
       region.setPointerCapture(event.pointerId);
       region.classList.add("dragging");
     }
-    position = drag.start + dy / (side * 0.86);
+    // Even a full-height drag can reach only the adjacent category.
+    const anchor = Math.round(drag.start);
+    const next = drag.start + dy / (side * 0.86);
+    position = Math.max(anchor - 1, Math.min(anchor + 1, next));
     if (frames.length < 3) position = wrap(position);
     draw();
   });
